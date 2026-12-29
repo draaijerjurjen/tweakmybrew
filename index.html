@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TweakmyBrew</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Step-by-step coffee brewing guide and timer for pour-over, French press, AeroPress, moka pot and cold brew.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TweakmyBrew"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(gabarito.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b110c);--alt:light-dark(#f4ece6,#261912);--ink:light-dark(#2a1710,#f8ece3);--soft:light-dark(#6e564b,#c3a899);--water:light-dark(#0b6fa8,#74c8f5);--line:light-dark(#dccdc3,#46322a);--roast:#7a4224;--bean:light-dark(#7a4224,#d99a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-roast=light]{--roast:#a4622f;--bean:light-dark(#96541f,#e3a673)}
+:root[data-roast=dark]{--roast:#3a1d12;--bean:light-dark(#3a1d12,#c98d6d)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Gabarito,"Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}html,body{height:100%}
+#app{min-height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+header{background:var(--roast);color:#fff;padding:12px max(16px,calc(50vw - 304px)) 20px}
+header :focus-visible{outline-color:#fff}
+#crumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:18px}
+#crumbs button{background:#0004;border-radius:10px;padding:5px 10px;text-align:left;font-weight:500;line-height:1.2;white-space:nowrap}
+#crumbs span{display:block;font-size:13px;font-weight:400;opacity:.85}#crumbs button:disabled{cursor:default;background:#0002}
+#crumbs [aria-current]{background:#fff;color:#2a1710}
+h1{margin:0;font-size:min(32px,6.6vw);line-height:1.05;font-weight:700;outline:0}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:640px;margin:auto}
+.pick{flex:1;display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);min-height:76px}
+.five .pick{padding-block:8px;min-height:0}.five .pick svg{height:62px}
+.pick:nth-child(even){background:var(--alt)}.pick svg{width:84px;height:84px}
+.pick b{display:block;font-size:22px;line-height:1.2}.pick span{color:var(--soft);font-size:15px}
+.pick i{font-style:normal;color:var(--water);font-weight:500;font-size:15px}
+.qty{padding:30px 16px 24px;text-align:center}
+.st{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center}
+.st button{height:64px;border-radius:50%;background:var(--alt);font-size:32px;line-height:1}
+#ml{display:block;font-size:clamp(56px,18vw,84px);line-height:1;font-weight:700;color:var(--water)}#ml small{font-size:.45em}
+#mugs{font-size:20px;color:var(--soft);margin:8px 0 26px}
+.pre4{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-bottom:26px}
+.pre4 button{background:var(--alt);border-radius:12px;font-weight:500;min-height:52px}.pre4 [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cta{width:100%;min-height:54px;border-radius:14px;background:var(--water);color:light-dark(#fff,#10212b);font-weight:700;font-size:20px}
+.res{padding:12px 16px 4px}.hero{display:flex;gap:14px;align-items:center;justify-content:space-between}.hero svg{width:42px;height:60px;flex:none}
+.hero p{margin:0;font-size:26px;line-height:1.05;font-weight:700;white-space:nowrap}.hero small{display:block;font-size:14px;line-height:1.3;font-weight:400;color:var(--soft)}
+.c{color:var(--bean)}.w{color:var(--water)}
+.res h2{font-size:20px;margin:12px 0 0}.rows{counter-reset:n;margin:0 0 10px;padding:0;overflow:visible;max-width:none}
+.rows li{counter-increment:n;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}
+.rows li::before{content:counter(n);color:var(--water);font-weight:700;align-self:start}.rows b{font-size:17px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}.rows small{display:block;font-size:14px;line-height:1.3;color:var(--soft);font-weight:400}
+.rows button{color:var(--water);font-weight:500;padding:0 4px}.rows .ed{grid-column:1/4;padding:8px 0}
+.use{margin-bottom:10px}.use button{min-height:44px!important}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--water);font-weight:500}summary::before{content:"+";font-size:20px}[open]>summary::before{content:"–"}
+.form{padding:16px;display:grid;gap:12px}.form h2{font-size:20px;margin:0}.form p{margin:0;color:var(--soft);font-size:15px}
+label{display:block;font-weight:500}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ed label+label{margin-top:12px}
+input,select{display:block;width:100%;font:500 18px Gabarito,sans-serif;color:var(--ink);background:var(--alt);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 12px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{background:var(--alt);border-radius:12px;min-height:56px;font-weight:500}.two [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.boil{background:var(--alt);border-radius:12px;padding:14px;font-size:18px;font-weight:500}.chg{border-block:1px solid var(--line);padding:8px 0}.chg b{display:block;font-size:21px;line-height:1.2}.chg s{color:var(--soft);display:block}
+.pick em{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--bean);color:var(--bg);font-style:normal;font-weight:500;font-size:14px;line-height:1.4;vertical-align:3px}
+.roast{flex:1;display:flex;flex-direction:column}.roast .pick{grid-template-columns:min(28vw,150px) minmax(0,1fr) auto;padding:0 16px 0 0;min-height:112px}.ph{align-self:stretch}.roast .pick svg.ad{position:absolute;inset:0;width:100%;height:100%;background:#eee6df}.adw{position:relative;align-self:stretch}.aps .pick{min-height:92px;padding-block:0}.aps .pick>span:not(.adw){padding-block:8px}.cr{margin:0;padding:6px 16px 0;font-size:13px;color:var(--soft)}.cr a{color:inherit}
+.nug{flex:1;display:flex;flex-direction:column;padding:20px 16px 8px}.nug>span{color:var(--soft)}.nug h2{font-size:32px;line-height:1.1;margin:6px 0 12px;color:var(--bean);text-wrap:balance;outline:0}
+.nug p{margin:0 0 12px;font-size:18px;max-width:62ch}.nug .care{background:var(--alt);border-radius:12px;padding:12px 14px;font-size:16px}.nug a{color:var(--water);padding:10px 0;font-size:15px}
+.nug .two{margin-top:auto;padding-top:8px}.nug .two #nn{background:var(--water);color:light-dark(#fff,#10212b);font-weight:700}
+.quiet{background:var(--alt);color:var(--ink)}
+
+.ours{text-decoration:underline dotted 2px var(--bean);text-underline-offset:4px;font-weight:inherit}
+.note{font-size:15px;color:var(--soft)}.note a{color:var(--water);display:inline-block;padding:10px 0}
+h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header:has(h1.sr){padding-bottom:12px}header:has(h1.sr) #crumbs{margin:0}
+nav{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 14px;width:100%;max-width:640px;margin:auto}
+nav button{font-weight:500;padding:0 12px;background:var(--alt);border-radius:12px;min-height:48px}
+nav #tip{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:0 7px}nav #set,.dh #dset{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:0 7px}nav #tip[hidden],nav #set[hidden]{display:none}
+nav #back,.dh #close{background:#f0c39f;color:#2a1710;display:inline-flex;align-items:center;justify-content:center;min-width:52px}
+#bar{position:sticky;bottom:0;width:100%;background:var(--water);color:light-dark(#fff,#10212b);font-weight:700;padding:14px 16px;display:flex;justify-content:space-between}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+.dh{background:var(--roast);color:#fff;padding:12px 16px 18px;text-align:center}
+.dh>div{gap:10px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.dh h2{font-size:18px;line-height:1.25;outline:0}dialog:focus,#steps:focus{outline:0}.dh :focus-visible{outline-color:#fff}.dh span{flex:none}.dh button{flex:none;padding:0 12px;font-weight:500;background:#fff;color:#2a1710;border-radius:12px}
+#clock{font-size:40px;line-height:1;font-weight:700}
+#now{font-size:24px;line-height:1.15;font-weight:700;margin-top:6px;text-wrap:balance}#sub{min-height:23px;margin-top:4px}
+ol{list-style:none;margin:0 auto;padding:4px 16px;flex:1;overflow:auto;width:100%;max-width:640px}
+li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+li b{font-weight:500}li.on{color:var(--ink);font-size:18px}li.on b{font-weight:700}li.done{opacity:.65}
+.pre{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.ft{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;padding:12px 16px 18px;width:100%;max-width:640px;margin:auto}
+.ft button{background:var(--alt);border-radius:12px;min-height:54px;font-weight:500}.ft #play{background:var(--water);color:light-dark(#fff,#10212b);font-weight:700;font-size:19px}
+#scene{display:none}
+/* Opening and settings pages: the steaming cup (espresso.webp, still frame for reduced motion) stands at the bottom, black in both themes. --w is the scene's size */
+.home{--w:min(100vw,440px,62vh);--b:60px;color-scheme:dark;background:#000;color:#fff;--bg:#000;--ink:#fff;--soft:#e6d6cb;--bean:#ffbf94;--alt:#2b221d;--line:#4a3d36;position:relative;isolation:isolate;overflow:clip}
+.home:has(#bar:not([hidden])){--w:min(100vw,440px,62vh - 115px);--b:110px}
+.home #scene{display:block;position:absolute;z-index:-1;left:50%;width:calc(var(--w)*1.118);aspect-ratio:1;bottom:calc(var(--b) - var(--w)*.125);transform:translateX(-50%)}
+#cup{display:block;width:100%;height:100%}
+#brand{position:absolute;top:67.4%;left:48.8%;transform:translateX(-50%);margin:0;font-size:calc(var(--w)*.07);line-height:1;font-weight:700;color:#f0c39f}#brand i{font-style:normal;color:#fff}#brand b{color:#c57f4e}
+.home header{background:none;padding-bottom:12px}.home #crumbs button{background:#ffffff2b}.home #crumbs [aria-current]{background:#f8ece3}
+.home h1,.home #lead,.home .pick,  .home .form p{text-shadow:0 1px 6px #000}
+.home:not(.setup) main{flex:1;padding-bottom:calc(var(--w)*.44)}
+.setup{--w:min(100vw,440px,54vh)}.setup header{padding-bottom:0}.setup .form{gap:10px;padding-bottom:calc(var(--w)*.47)}.setup .two button{min-height:46px}.setup .boil{background:none;padding:0;font-size:16px;font-weight:400}
+.home:not(.setup) nav{justify-content:space-evenly;gap:0;padding-inline:0}.home:not(.setup) nav #back{display:none}
+.first{--b:14px}.first nav{display:none}
+.home .pick{flex:none;grid-template-columns:52px minmax(0,1fr) auto;padding-block:4px;min-height:clamp(54px,8.3vh,76px)}.home .pick svg{width:52px;height:44px}.home .pick b{font-size:20px}.home .pick span{font-size:14px}.home .pick,.home .pick:nth-child(even){background:none;border-block:1px solid var(--line);border-bottom:0}
+@media(max-width:350px){nav{gap:5px}nav button{padding:0 8px;font-size:15px;white-space:nowrap}}
+@media(max-width:374px){.hero p{font-size:24px}.hero{gap:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"><div id="scene"><picture><source media="(prefers-reduced-motion:reduce)" srcset="espresso-still.webp"><img id="cup" src="espresso.webp" alt=""></picture><p id="brand">Tweak<i>my</i><b>Brew</b></p></div><header><div id="crumbs" role="group" aria-label="Your choices"></div><h1 id="q" tabindex="-1"></h1><p id="lead" style="margin:4px 0 0">Select method, roast and amount</p></header>
+<main id="view"></main>
+<nav><button id="back">Back</button><button id="tip" aria-label="Did you know?" title="Did you know?"><svg viewBox="0 0 42 32" width="42" height="32" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 1.500v2.500M5.500 5.200l1.800 1.800M24.500 5.200l-1.800 1.800M1.500 14.500H4M28.500 14.500H26" stroke="light-dark(#d98a00,#ffd35c)" stroke-width="2.200"/><path d="M12 21.500c0-1.800-3.500-3-3.500-7a6.500 6.500 0 0 1 13 0c0 4-3.500 5.200-3.500 7z" fill="#ffcf4a" stroke="currentColor" stroke-width="1.900"/><path d="M12.500 25h5M13.500 28.300h3" stroke="currentColor" stroke-width="1.900"/><g transform="rotate(32 34 23.500)"><ellipse cx="34" cy="23.500" rx="4.600" ry="6.600" fill="light-dark(#7a4224,#c57f4e)"/><path d="M34 17.500c-2.200 3 2.200 6 0 12" stroke="light-dark(#f4ece6,#2b1a10)" stroke-width="1.500"/></g></svg></button><button id="set" aria-label="Settings" title="Settings"></button><button id="over">Start over</button></nav>
+<button id="bar" hidden><span id="barname"></span><span id="bartime"></span></button>
+</div>
+<dialog id="dlg" aria-labelledby="dname"><div class="dh"><div><h2 id="dname" tabindex="-1" autofocus></h2><span style="display:flex;gap:8px"><button id="dset" aria-label="Settings" title="Settings"></button><button id="close"></button></span></div><div id="clock" style="display:block;text-align:center" role="timer"></div><div id="now" style="display:block;text-align:center" aria-live="polite"></div><div id="sub" style="display:block;text-align:center"></div></div>
+<ol id="steps"></ol><div class="ft"><button id="reset">Reset</button><button id="play">Start</button><button id="skip">Skip step</button></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),A='http://www.w3.org/2000/svg';
+const art=(body,fill)=>`<svg viewBox="0 0 58 84" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${fill}${body}</svg>`;
+const COG='<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"><path d="M11.7 5.7L12.0 2.4L16.0 2.4L16.3 5.7L18.2 6.5L20.8 4.4L23.6 7.2L21.5 9.8L22.3 11.7L25.6 12.0L25.6 16.0L22.3 16.3L21.5 18.2L23.6 20.8L20.8 23.6L18.2 21.5L16.3 22.3L16.0 25.6L12.0 25.6L11.7 22.3L9.8 21.5L7.2 23.6L4.4 20.8L6.5 18.2L5.7 16.3L2.4 16.0L2.4 12.0L5.7 11.7L6.5 9.8L4.4 7.2L7.2 4.4L9.8 6.5z"/><circle cx="14" cy="14" r="3.700"/></svg>';for(const i of['set','dset'])$(i).innerHTML=COG;
+const BK='<svg viewBox="0 0 28 28" width="28" height="28" role="img" aria-label="Back" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 4.500 9.500 10 15M4.500 9.500H17a6.500 6.500 0 0 1 0 13H9"/></svg>';$('close').innerHTML=BK;
+const F='fill="var(--bean)" stroke="none"';
+// d = grams per litre, g = grind, t = water, one entry per roast; o lists the values that are our own adjustment
+const M=[
+{id:'press',v:'st571DYYTR8',w:'He uses 30 g to 500 g, ground medium rather than coarse, with water just boiled. He suggests 60 to 70 g per litre, so go up if you like it stronger. He gives no roast advice; the coarser dark setting is the app’s tweak.',n:'French press',art:art('<path d="M10 20h32v58H10zM42 30h9v32h-9M26 20V5M20 5h12M7 20h38M8 78h36"/>',`<path ${F} d="M12 38h28v38H12z"/>`),
+ fil:null,put:['Put the coffee in the press','Take the plunger out first'],time:'9:30+',
+ r:{light:{d:60,g:'Medium',t:null},medium:{d:60,g:'Medium',t:null},dark:{d:60,g:'Medium-coarse',t:null,o:'g'}}},
+{id:'v60',v:'AI4ynXzkSQo',w:'He uses 60 g per litre, the finer end of medium, and water as hot as possible. For dark roasts he waits 15 to 25 seconds after boiling. The coarser dark setting is the app’s tweak. The 3:30 finish comes from Hario’s write-up of his recipe.',n:'V60',art:art('<path d="M6 10h46L35 42H23zM18 42h22M16 48h26l5 30H11zM52 14c6 2 5 12-5 11"/>',`<path ${F} d="M13 21h32L34 40H24zM14 62h30l2 14H12z"/>`),
+ fil:['Put the filter in','Paper or metal. Rinse a paper one with hot water'],put:['Put the coffee in','Make a small well in the middle'],time:'~3:30',end:210,pour:1,
+ r:{light:{d:60,g:'Medium-fine',t:null},medium:{d:60,g:'Medium-fine',t:null},dark:{d:60,g:'Medium',t:'wait',o:'g'}}},
+{id:'chemex',v:'ikt-X5x7yoc',w:'He brews it like his V60, with the same dose and pours. Don’t grind much coarser; 4 to 5 minutes for half a litre is fine. The V60 grind and water are carried over, and the dark roast changes are the app’s tweak.',n:'Chemex',art:art('<path d="M10 5l15 35L8 70q-2 9 7 9h28q9 0 7-9L33 40 48 5zM21 34h16v11H21z"/>',`<path ${F} d="M17 58h24l7 13q1 6-5 6H15q-6 0-5-6z"/>`),
+ fil:['Put the filter in','Paper or metal. Rinse paper; keep it out of the spout channel'],put:['Put the coffee in','Make a small well in the middle'],time:'4–5 min',end:270,pour:1,wide:1,
+ r:{light:{d:60,g:'Medium-fine',t:null},medium:{d:60,g:'Medium-fine',t:null},dark:{d:60,g:'Medium',t:'wait',o:'gt'}}},
+{id:'aero',v:'j6VlT_jUVPc',w:'He uses 11 g to 200 g for light roasts, ground finer than for pour-over. For darker roasts he suggests 60 to 65 g per litre, a coarser grind and cooler water: 90 to 95°C for medium, about 85°C for very dark. Which dose and grind goes with which roast is the app’s choice.',n:'AeroPress',art:art('<path d="M17 24h24v44H17zM12 68h34M20 68v8h18v-8M21 24V6h16v18M16 6h26M12 24h34"/>',`<path ${F} d="M19 42h20v24H19z"/>`),
+ fil:['Put the filter in the cap','Paper or metal. No need to rinse'],put:['Put the coffee in','Stand it on a sturdy mug and level the coffee'],time:'~3:10',
+ r:{light:{d:55,g:'Fine',t:null},medium:{d:60,g:'Medium-fine',t:[90,95],o:'dg'},dark:{d:65,g:'Medium',t:[85,85],o:'dg'}}},
+{id:'kalita',by:'Ozone Coffee’s Kalita Wave guide',url:'https://ozonecoffee.co.uk/pages/kalita-wave-brew-guide',w:'Hoffmann doesn’t seem to have a Kalita Wave recipe, so this one is Ozone’s: 15 g to 250 g in the small 155, or 30 g to 500 g in the bigger 185, with water at 93°C and a grind slightly coarser than for a V60. Ozone gives one recipe for every roast; the coarser dark setting is the app’s tweak, and so are amounts between those two.',n:'Kalita Wave',art:art('<path d="M6 12h46l-9 28H15zM14 44h30M17 50h24l5 28H12zM51 16c6 2 5 12-4 11M17 13l4 26M25 13l1 26M33 13l-1 26M41 13l-4 26"/>',`<path ${F} d="M13 24h32l-4 15H17zM15 64h28l2 12H13z"/>`),
+ fil:['Put the filter in','Rinse it with hot water'],put:['Put the coffee in','Shake gently to level it'],time:'3–4 min',end:240,pour:1,max:500,
+ r:{light:{d:60,g:'Medium',t:[93,93]},medium:{d:60,g:'Medium',t:[93,93]},dark:{d:60,g:'Medium-coarse',t:[93,93],o:'g'}}},
+{id:'moka',v:'BfDLoIvb0w4',w:'He starts with just-boiled water, a full basket (about 1 g of coffee to 10 g of water), a low heat and an open lid, which he closes when it starts to sputter. You get about two-thirds of the water in the cup. For dark roasts he fills the base only two-thirds to three-quarters. He says the lighter the roast, the finer the grind, coarser than espresso but finer than for filter coffee. Which grind goes with medium and dark is the app’s choice. Water amounts per pot are for Bialetti’s Moka Express, from <a style="display:inline;padding:0" href="https://www.homegrounds.co/moka-pot-sizes/">Home Grounds</a>. If your pot differs, go by the valve and a full basket.',n:'Moka pot',art:art('<path d="M17 38L13 8h30l-4 30zM17 44h24l5 34H12zM15 38h26v6H15zM43 12h9v22M13 10L7 7M25 8V4h6v4"/>',`<path ${F} d="M18 24h22l-1 13H19z"/>`),
+ fil:null,put:['Fill the basket, level the top','Don’t press the coffee down'],man:1,tgt:{Fine:380,'Medium-fine':450},
+ r:{light:{g:'Fine',t:null},medium:{g:'Fine',t:null,o:'g'},dark:{g:'Medium-fine',t:null,o:'g'}}},
+{id:'cold',v:'AB0QLjroFss',w:'He uses 75 g per litre, a fine grind between moka pot and fine AeroPress, and room-temperature water. Most of the flavour is out within an hour. The 12 hours let the grounds sink, so there’s nothing to filter. He would avoid light roasts here and prefers medium or dark. A few drops of a beer-brewing fining agent (4 per 400 ml) make it a little silkier, but it’s optional.',n:'Cold brew',art:art('<path d="M14 8h30v9H14zM17 17v5q-7 4-7 11v38q0 7 7 7h24q7 0 7-7V33q0-7-7-11v-5M22 34l7-4 7 4v8l-7 4-7-4z"/>',`<path ${F} d="M12 50h34v21q0 5-5 5H17q-5 0-5-5z"/>`),
+ fil:null,put:['Put the coffee in a jar or jug','One with a lid that fits in your fridge'],time:'12 hours',cold:1,
+ r:{light:{d:75,g:'Fine',t:'room'},medium:{d:75,g:'Fine',t:'room'},dark:{d:75,g:'Fine',t:'room'}}}];
+// The method page: pour-over brewers share one row and their type is asked next
+const PO=['v60','chemex','kalita'],MP=['pour','press','aero','moka','cold'];
+// Roast marked "Preferred" for each method, and why. Sources differ on the exact level, so these are our picks from them.
+const HP=(t,u)=>`${t}, says <a style="display:inline;padding:0" href="https://www.thetakeout.com/${u}/">barista champion Heather Perry</a>.`,
+ PL=['light',HP('Pour-over brings out the bright, fruity notes of a light roast','1836899/best-roast-pour-over-coffee-brew')],
+ PR={v60:PL,chemex:PL,kalita:PL,press:['medium',HP('Steeping suits a medium to medium-dark roast, with more body','1836907/best-roast-french-press-coffee-brew')],aero:['medium','An AeroPress works with any roast, so the app picks the middle one as a safe start.'],moka:['dark','<a style="display:inline;padding:0" href="https://www.homegrounds.co/best-coffee-for-moka-pots/">Home Grounds</a> advises medium to dark, because light roasts tend to turn sour in a moka pot. Picking dark is the app’s choice.'],cold:['dark','Hoffmann likes cold brew more as the roast gets darker, and would avoid light roasts. Picking dark is the app’s choice.']};
+// Moka pots: cups on the label, ml of water up to the valve (Bialetti Moka Express, homegrounds.co)
+const POT=[[1,60],[2,90],[3,130],[4,190],[6,270],[9,420],[12,670]];
+const STEEP=12*36e5;
+// Every open starts at the brewing method, with saved choices kept and marked. Set to false to reopen where the person left off.
+const START_AT_METHOD=true;
+const Q=['What are you brewing today?','What roast is your coffee?','How much are you making?','Your recipe','How did it taste?'],KEY='coffee-sheet-1',MIN=100,MAX=1010;
+// AeroPress sizes: id, name, stated capacity in ml (from ounces on aeropress.com), most water we suggest. The coffee and the plunger need some of the room.
+const AP=[['go','Go',235,200],['std','Original, Clear, Premium or Go Plus',295,250],['steel','Steel',355,300],['xl','XL',590,500]];
+const R=[['light','Light','Light brown and dry','#b8763c'],['medium','Medium','Mid brown, little or no oil','#7a4224'],['dark','Dark','Very dark, often shiny with oil','#3a1d12']];
+// grind name: texture, micron range (Honest Coffee Guide's size names), target used for grinder settings
+const GR={'Fine':['like table salt','300–400',350],'Medium-fine':['like fine sand','400–600',500],'Medium':['like regular sand','600–800',620],'Medium-coarse':['like coarse sand','800–1,000',850]};
+// Grinders: setting at 400, at 700 and at the coarse end [microns, setting], from Honest Coffee Guide's V60 and French press ranges
+const ck=v=>v+(v===1?' click':' clicks')+' from zero',dl=v=>'Setting '+v;
+// The Q Air instead follows 1Zpresso's own Q chart (April 2026): AeroPress and moka 1.2-2.0 turns, pour-over 1.8-3.2, French press 2.6-3.8; 30 clicks a turn
+const GD=[['1Zpresso JX-Pro',88,153,915,200,v=>`${Math.floor(v/40)}.${Math.floor(v%40/4)}.${v%4} from zero`,'1zpresso-jx-pro'],['1Zpresso Q Air',46,75,1300,114,v=>{const t=Math.floor(v/30),c=v%30;return[t&&t+(t>1?' turns':' turn'),c&&c+(c>1?' clicks':' click')].filter(Boolean).join(' + ')+' from zero'},'1zpresso-q-air'],['Baratza Encore',7,18,1200,40,dl,'baratza-encore'],['Baratza Encore ESP',15,25,1300,38,dl,'baratza-encore-esp'],['Breville / Sage Smart Grinder Pro',21,48,820,60,dl,'breville-sage-the-smart-grinder-pro'],['Comandante C40',15,25,1090,40,ck,'comandante-c40-mk4'],['De’Longhi KG79',1,6,1250,16,dl,'delonghi-kg79'],['Fellow Ode Gen 2',8,17,1160,33,v=>'Setting '+Math.floor(v/3)+(v%3?'.'+v%3:''),'fellow-ode-brew-grinder-gen-2'],['Hario Mini Mill Slim',5,8,1300,18,ck,'hario-mini-mill-slim'],['Hario Skerton Pro',2,3,1300,8,v=>v+' notches from zero','hario-skerton-pro'],['KINGrinder K6',48,82,1300,154,v=>(v>=60?Math.floor(v/60)+' turn'+(v>=120?'s':'')+' + ':'')+ck(v%60),'kingrinder-k6'],['Porlex Mini II',7,12,1300,22,ck,'porlex-mini-ii'],['Timemore C2',13,22,950,30,ck,'timemore-c2'],['Timemore C3',11,18,950,25,ck,'timemore-c3'],['Wilfa Svart Aroma',3,9,1100,18,v=>v+' dots','wilfa-svart-aroma']];
+const start=(g,u,n=0)=>{const[,a,b,mx,c,f]=g,up=u>700,v=up?b+(c-b)*Math.min(1,(u-700)/(mx-700)):a+(b-a)*(u-400)/300,one=Math.max(1,Math.round(50*(up?(c-b)/(mx-700):(b-a)/300)));return f(Math.max(0,Math.min(c,Math.round(v)+n*one)))};
+// Food & Wine's 2026 top 10 coffee cities, plus five big coffee cities at altitude and Amsterdam
+const CITY=[['Addis Ababa',2355],['Amsterdam',0],['Bogotá',2640],['Cape Town',25],['Copenhagen',10],['Hanoi',20],['Istanbul',40],['Johannesburg',1750],['London',20],['Melbourne',30],['Mexico City',2240],['Milan',120],['São Paulo',760],['Seoul',40],['Tokyo',40],['Vienna',190]];
+const TOP=3500,near=h=>Math.min(TOP,Math.round(h/100)*100);
+// Boiling point: standard atmosphere pressure, then the Antoine equation for water
+const boil=h=>1730.63/(8.07131-Math.log10(760*(1-2.25577e-5*h)**5.25588))-233.426;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const imp=()=>S.units==='imperial',FL=29.5735,deg=c=>imp()?Math.round(c*1.8+32)+'°F':Math.round(c)+'°C',
+ len=m=>(imp()?Math.round(m/.3048/50)*50:Math.round(m)).toLocaleString('en')+(imp()?' ft':' m'),
+ wt=g=>imp()?(g/28.3495).toFixed(1)+' oz':g+' g',co=g=>imp()?(g/28.3495).toFixed(2)+' oz':g+' g',vol=ml=>imp()?Math.round(ml/FL*2)/2+' fl oz':ml+' ml';
+// Our own drawings, all to one scale (11 units to an inch), chamber heights and base widths from aeropress.com; the Steel's height is our estimate
+const AD=(k,h,f,t)=>{const st=k==='steel',x=k==='go'?34:k==='xl'?33:54,b=118,y=b-h-6,u=h*.32,g=st?'url(#g-steel)':'#6d7278',o=st?1:.55,R=(X,Y,W,H,q,c,op=1)=>`<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${q}" fill="${c}" opacity="${op}"/>`;
+ return`<svg class="ad" viewBox="${(k==='go'?55.5:k==='xl'?56:54)-63} ${(y-u-4+121)/2-75} 126 150" aria-hidden="true"><defs><linearGradient id="g-${k}"><stop offset="0" stop-color="#85898c"/><stop offset=".28" stop-color="#f1f2f2"/><stop offset=".55" stop-color="#b3b7ba"/><stop offset=".8" stop-color="#dfe1e2"/><stop offset="1" stop-color="#777b7e"/></linearGradient></defs>`
+ +R(x-t/2+2.5,y-u,t-5,u+(st?0:h*.45),1,g,o)+(st?'':R(x-t/2+2,y+h*.4,t-4,7,2,'#24201e'))+R(x-t*.72,y-u-4,t*1.44,4.5,2,st?'#2d2a29':'#565b61')
+ +(st?'':R(x-t/2+2,y+h*.62,t-4,h*.38,0,'#6b3517'))+R(x-t/2,y,t,h,1.5,g,o)+(st?'':[0,1,2,3].map(i=>`<circle cx="${x+t*.2}" cy="${y+h*(.2+i*.2)}" r="1.7" fill="none" stroke="#fff" stroke-width=".9"/>`).join('')+R(x-t/2+2.5,y+3,2.2,h-6,1,'#fff',.55))
+ +R(x-f/2,b-7,f,4,1.5,st?'#2d2a29':'#565b61')+R(x-t/2-1.5,b-3,t+3,6,1.5,'#24201e')
+ +(k==='go'?'<path d="M66 80h30l-3 41H69z" fill="#5c6167"/><path d="M65 78h32v6H65z" fill="#b3261e"/>':k==='xl'?'<path d="M94 78q11 2 10 14t-10 13" fill="none" stroke="#7d8791" stroke-width="3"/><path d="M65 68h31v49q0 4-4 4H69q-4 0-4-4z" fill="#a9b7c1" opacity=".55"/><path d="M67 92h27v24q0 3-3 3H70q-3 0-3-3z" fill="#6b3517"/><path d="M69 72v44" stroke="#fff" stroke-width="2" opacity=".6"/>':'')+'</svg>'},
+ AS={go:[50,40,25],std:[58,46,28],steel:[65,48,30],xl:[84,51,37]};
+const NEW=()=>({step:0,method:null,roast:null,ml:500,aml:200,ap:null,po:null,askPo:false,pot:3,cold:null,cb:false,mlSet:false,run:null,units:'metric',alt:0,altSet:false,grinder:'',mine:{},set:false,tw:{},use:{},taste:null,second:false,askAp:false,brewed:null,scale:true,sv:1,tips:false,pos:{},picked:false});
+// Did you know: add a nugget by adding a line. m = brewing method (leave out for a general tip), a = about, h = headline, t = text, c = caution (optional), s = [source name, link].
+// Text is a function where it uses the reader's units or altitude. Only add facts that you have checked at the source.
+const HV='https://www.youtube.com/watch?v=';
+const NUG=[
+{m:'aero',a:'AeroPress',h:'You can brew an AeroPress upside down',t:'It’s called the inverted method. The brewer stands on its plunger, so nothing drips through while the coffee steeps. Then you screw on the cap and flip it onto your mug.',c:()=>`Take care: AeroPress strongly discourages this, because the brewer can tip and burn you with hot water. Its safer advice is to brew the right way up with the plunger about ${imp()?'half an inch':'1 cm'} in, which stops the drip.`,s:['AeroPress help','https://help.aeropress.com/en-US/i-have-heard-of-people-using-an-%22inverted-method%22-why-do-they-use-it-123217']},
+{m:'v60',a:'V60',h:'The V60 is named after its shape',t:'It’s a V-shaped cone with a 60° angle. The spiral ribs inside keep the paper off the wall, so air can escape while the coffee swells.',s:['Hario','https://global.hario.com/sp_v60series.html']},
+{m:'press',a:'French press',h:'You don’t need to press a French press',t:'You can rest the plunger on the surface and pour through it. Pushing it down stirs up the fine grounds that have just settled.',s:['James Hoffmann’s video',HV+'st571DYYTR8']},
+{m:'kalita',a:'Kalita Wave',h:'The waves keep the paper off the wall',t:'The filter is crimped so it barely touches the dripper. Underneath, a flat base with three small holes slows the water and spreads it evenly.',s:['Ozone Coffee','https://ozonecoffee.co.uk/pages/kalita-wave-brew-guide']},
+{m:'moka',a:'Moka pot',h:'Start a moka pot with boiling water',t:()=>`It sounds too hot, but the cold metal brings it down to about ${imp()?'195–200°F':'the low 90s °C'}. The pot also spends less time on the heat, which Hoffmann finds makes a tastier cup.`,c:'Take care: the base gets hot straight away, so hold it in a towel while you screw the top on.',s:['James Hoffmann’s video',HV+'BfDLoIvb0w4']},
+{m:'moka',a:'Moka pot',h:'An AeroPress filter fits a moka pot',t:'In a 3-cup pot or bigger, stick a damp AeroPress paper under the top half. Hoffmann finds it gives a cleaner cup.',s:['James Hoffmann’s video',HV+'BfDLoIvb0w4']},
+{m:'moka',a:'Moka pot',h:'Moka or mokka?',t:'The pot is a moka, with one k. In Dutch and German, mokka is a strong coffee served in small cups. Both names go back to Mokha, a port in Yemen that once shipped coffee to the West.',s:['Lavazza','https://www.lavazza.com/en/magazine/coffee-culture/coffee-hacks/moka-pot.html'],s2:['Duden','https://www.duden.de/rechtschreibung/Mokka_Kaffee'],s3:['Encyclo','https://www.encyclo.nl/begrip/Mokka']},
+{m:'cold',a:'Cold brew',h:'Cold brew is nearly done after an hour',t:'Hoffmann measured little extra from a longer steep. He still waits 12 hours, because the grounds need that time to sink.',s:['James Hoffmann’s video',HV+'AB0QLjroFss']},
+{m:'cold',a:'Cold brew',h:'Cold water is kind to dark roasts',t:'Hoffmann found it leaves out much of the harsh bitterness, and thought he might even prefer a dark roast this way. For light roasts he’d brew hot over ice.',s:['James Hoffmann’s video',HV+'AB0QLjroFss']},
+{m:'cold',a:'Cold brew',h:'Make cold brew for tomorrow, not the week',t:'By the second day a generic, aged taste starts to cover up the coffee, and by day five it takes over.',s:['James Hoffmann’s video',HV+'AB0QLjroFss']},
+{a:'Altitude',h:'Water boils cooler up a mountain',t:()=>`The boiling point drops by about ${imp()?'2°F for every 1,000 feet':'1°C for every 300 metres'} you climb. ${S.altSet&&S.alt?`At your ${len(S.alt)}, it boils at about ${deg(boil(S.alt))}. `:''}So a kettle set to ${deg(100)} never gets there at altitude.`,s:['The app’s own calculation, using the standard atmosphere']},
+{a:'Grinding',h:'A drop of water tames messy grounds',t:'Add a single drop or a light spritz of water to the beans before grinding. University of Oregon research found it cuts static, so less coffee sticks to the grinder. Dark roasts benefit most.',s:['Oregon Public Broadcasting','https://opb.org/article/2024/01/08/oregon-scientists-say-theres-a-better-way-to-grind-your-coffee']},
+{m:'aero',a:'AeroPress',h:'The first AeroPress championship had three competitors',t:'It was held in Oslo in 2008, about three years after the AeroPress went on sale.',s:['Perfect Daily Grind','https://perfectdailygrind.com/2019/03/the-history-of-the-aeropress-from-concept-to-championships/']},
+{m:'v60',a:'V60',h:'Hotter water drains faster',t:()=>`Hoffmann brewed two identical V60s, one at ${deg(95)} and one at ${deg(85)}. The cooler one took 30 seconds longer to drain, and he thought it tasted worse.`,s:['James Hoffmann’s video',HV+'AI4ynXzkSQo']},
+{a:'Roast',h:'Dark roast doesn’t mean more caffeine',t:'In a 2024 study, lighter roasts generally put more caffeine in the cup, and medium roasts peaked. Dark beans gave up less of their coffee to the water.',s:['Daily Coffee News','https://dailycoffeenews.com/2024/11/26/do-light-roasts-or-dark-roasts-have-more-caffeine-study-maybe-medium']},
+{m:'chemex',a:'Chemex',h:'Chemex paper is about three times as heavy',t:'Hoffmann weighed one Chemex filter at just under 4.5 g and a two-cup Hario filter at about 1.5 g. That’s a big reason a Chemex drains more slowly.',s:['James Hoffmann’s video',HV+'ikt-X5x7yoc']},
+{a:'Storage',h:'Buy less coffee, more often',t:'Buy enough for a week or two and keep it airtight, dark and cool. If you freeze beans, use a truly airtight container and take out about a week’s worth at a time.',s:['About Coffee','https://www.aboutcoffee.org/beans/storage-and-shelf-life/']},
+{m:'v60',a:'V60',h:'Pouring on the paper isn’t what you’d expect',t:'The usual warning is that it waters down the coffee. Hoffmann poured only on the paper to test it. The coffee came out slightly more extracted, not weaker, but it drained very slowly and tasted really bad.',s:['James Hoffmann’s video',HV+'AI4ynXzkSQo']},
+{a:'Filters',h:'Paper filters catch more than grounds',t:'Coffee brewed without a paper filter has about 30 times more diterpenes than filtered coffee. These compounds can raise cholesterol.',s:['Harvard Health','https://www.health.harvard.edu/healthy-aging-and-longevity/whats-the-healthiest-way-to-brew-coffee']},
+{m:'chemex',a:'Chemex',h:'The Chemex dates from 1941',t:'Dr Peter Schlumbohm patented it that year. By Hoffmann’s count he held more than 300 patents.',s:['James Hoffmann’s video',HV+'ikt-X5x7yoc']}];
+const say=x=>typeof x==='function'?x():x;
+// General tips until a method is chosen in this visit; then that method's tips first, never another method's. Each list remembers its place.
+const pk=()=>S.picked&&!(isP()&&asks()),tl=()=>pk()?[...NUG.filter(n=>n.m===S.method),...NUG.filter(n=>!n.m)]:NUG.filter(n=>!n.m),tk=()=>pk()?S.method:'all',tp=()=>(S.pos[tk()]||0)%tl().length;
+function nug(){const L=tl(),n=L[tp()];return`<div class="nug"><span>${n.a}, ${tp()+1} of ${L.length}</span><h2 id="nh" tabindex="-1">${n.h}</h2><p>${say(n.t)}</p>${n.c?`<p class="care">${say(n.c)}</p>`:''}${n.s[1]?`<div style="display:flex;gap:18px;flex-wrap:wrap">${[n.s,n.s2,n.s3].filter(Boolean).map((x,i)=>`<a href="${x[1]}">${i?'':n.s2?'Sources: ':'Source: '}${x[0]}</a>`).join('')}</div>`:`<span style="font-size:15px;color:var(--soft)">${n.s[0]}</span>`}<div class="two"><button id="np">Previous</button><button id="nn">Next</button></div></div>`}
+const TB=5,spoons=(g,base=g)=>{const f=x=>Math.max(.5,Math.round(x/TB*2)/2),n=f(g),w=Math.floor(n),same=g!==base&&n===f(base);return`${w||''}${n%1?'½':''}${same?(g>base?' slightly heaped':' slightly scant'):''} tbsp`},
+ dose=(g,base)=>S.scale===false?spoons(g,base):co(g);
+let S=NEW(),audio=null,last=-1,lock=null;
+const isP=()=>PO.includes(S.method),isM=()=>S.method==='moka',asks=()=>isA()&&(S.askAp||!S.ap)||isP()&&(S.askPo||!S.po),cap=()=>(AP.find(a=>a[0]===S.ap)||AP[1])[3],isA=()=>S.method==='aero',
+// the AeroPress keeps its own amount, so its limit doesn't shrink what you make with other brewers
+mx=()=>M.find(m=>m.id===S.method)?.max||MAX,ml=()=>isM()?potMl():isA()?S.aml:Math.min(S.ml,mx()),potMl=()=>five(POT.find(p=>p[0]===S.pot)[1]*(S.roast==='dark'?.7:1)),setMl=v=>{S[isA()?'aml':'ml']=v},lim=()=>isA()?cap():mx();
+const load=d=>{if(!d)return;if(R.some(r=>r[0]===d.roast))S.roast=d.roast;if(M.some(m=>m.id===d.method))S.method=d.method;if(d.ml>=MIN&&d.ml<=MAX)S.ml=d.ml;if(AP.some(a=>a[0]===d.ap))S.ap=d.ap;S.po=PO.find(p=>p===d.po)||PO.find(p=>p===S.method)||null;S.askPo=!!d.askPo;if(POT.some(p=>p[0]===d.pot))S.pot=d.pot;if(d.cold&&R.some(r=>r[0]===d.cold.r)&&d.cold.ml>=MIN&&d.cold.ml<=MAX&&Date.now()-d.cold.at<864e5)S.cold={at:d.cold.at,r:d.cold.r,ml:d.cold.ml};S.cb=!!d.cb&&!!S.cold;if(d.aml>=MIN&&d.aml<=cap())S.aml=d.aml;S.mlSet=!!d.mlSet;if(['metric','imperial'].includes(d.units))S.units=d.units;if(d.alt>=0&&d.alt<=5000)S.alt=near(d.alt);S.altSet=!!d.altSet;if(d.sv&&typeof d.scale==='boolean')S.scale=d.scale;if(GD.some(g=>g[0]===d.grinder))S.grinder=d.grinder;if(d.mine&&typeof d.mine==='object')S.mine=d.mine;if(d.tw&&typeof d.tw==='object')for(const k in d.tw){const t=d.tw[k];if([t.g,t.t,t.d].every(Number.isFinite))S.tw[k]={g:t.g,t:t.t,d:t.d}}if(d.use&&typeof d.use==='object')S.use=d.use;if(TA.some(t=>t[0]===d.taste))S.taste=d.taste;S.second=!!d.second;S.set=!!d.set;S.tips=!!d.tips;if(d.pos&&typeof d.pos==='object')for(const k in d.pos)if(Number.isInteger(d.pos[k])&&d.pos[k]>=0)S.pos[k]=d.pos[k];S.picked=!!d.picked&&!!S.method;S.askAp=!!d.askAp;if(typeof d.brewed==='string')S.brewed=d.brewed;
+ if(Number.isInteger(d.step))S.step=Math.max(0,Math.min(d.step,reach()===3?4:reach()));if(d.run&&M.some(m=>m.id===d.run.id)&&!(d.run.at&&Date.now()-d.run.at>36e5))S.run=d.run};
+// sv: data saved before "I have a scale" became the default has no sv, so its old scale value is dropped once
+// Settings show by themselves until these are answered and saved
+const ready=()=>!!S.units&&S.scale!==null&&S.altSet;
+let wipe=false;
+const reach=()=>!S.method?0:!S.roast?1:!S.mlSet?2:3;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const half=x=>Math.round(x*2)/2,five=x=>imp()?Math.round(x):Math.round(x/5)*5,mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+// A saved recipe is the recommended one plus: g grind steps (50 microns each, minus = finer), t degrees C, d dose steps of 10%
+const Z={g:0,t:0,d:0},twk=()=>S.tw[key()],usingMine=()=>!!twk()&&S.use[key()]!=='rec',now=()=>usingMine()?twk():Z;
+const baseT=t=>{const b=boil(S.alt);return Array.isArray(t)?Math.min(b,(t[0]+Math.min(t[1],b))/2):b};
+function temp(t,d){if(t==='room')return['Room temperature','','']
+ const b=boil(S.alt),hi=b<99.5;
+ if(d){const v=Math.min(b,baseT(t)+d);return b-v<.5?[deg(b),'Just boiled','']:['About '+deg(v),'Let the kettle cool to this temperature','']}
+ if(t==='wait')return b<=97?[deg(b),'Straight off the boil; no need to let it cool here','x']:[deg(b),'Boil it, then wait 20 seconds',''];
+ if(!t)return[deg(b),hi?'Just boiled, as hot as it gets at your altitude':'Just boiled',''];
+ if(b<=t[0])return[deg(b),'Just boiled, as hot as it gets at your altitude','x'];
+ const z=Math.min(t[1],Math.floor(b));return t[0]===z?['About '+deg(z),'Let the kettle cool to this temperature','']:[deg(t[0]).replace(/°./,'')+'–'+deg(z),'Let the kettle cool to this temperature','']}
+const stepsTxt=n=>`${Math.abs(n)} step${Math.abs(n)>1?'s':''} ${n<0?'finer':'coarser'}`;
+const target=m=>m.tgt?m.tgt[m.r[S.roast].g]:m.id==='press'&&m.r[S.roast].g==='Medium'?750:GR[m.r[S.roast].g][2];
+function recipe(m,w=S.method===m.id?now():Z){const r=m.r[S.roast],water=m.man?potMl():five(ml()),kg=m.man?POT.find(p=>p[0]===S.pot)[1]/10:water*r.d/1000,[t,th,x]=temp(r.t,w.t);
+ return{id:m.id,r:S.roast,dose:half(kg*(1+w.d/10)),base:half(kg),water,g:r.g+(w.g?', '+stepsTxt(w.g):''),b:r.g,k:w.g,u:target(m)+50*w.g,t,th,o:(w.d?'':(r.o||'').replace(/[gt]/g,''))+(w.g?'':(r.o||'').includes('g')?'g':'')+(!w.t&&((r.o||'').includes('t')||x)?'t':'')}}
+const TA=[['sour','Sour or acidic','Sharp, thin, a bit like lemon'],['bitter','Bitter','Harsh or drying'],['weak','Weak','Watery, not much flavour'],['strong','Too strong','Heavy, a lot at once'],['good','Just right','Nothing to change']];
+// Suggested changes, best first. Each is [field, amount, why]
+function fixes(m){const w=now(),nt=m.man||m.cold,t=nt?null:m.r[S.roast].t,v=Math.min(boil(S.alt),baseT(t)+w.t),room=boil(S.alt)-v>=2.5,top=!nt&&!room&&boil(S.alt)<97?` Your water can’t get any hotter at ${len(S.alt)}.`:'';
+ const finer=['g',-1,'A finer grind gets more out of the coffee and balances the sharpness.'+top],coarser=['g',1,'A coarser grind gets less out of the coffee, which softens the bitterness.'];
+ if(m.man)return({sour:[['g',-1,'A finer grind gets more out of the coffee. A lower heat helps too, because more water gets through before it sputters.']],bitter:[['g',1,'Did it sputter? Then stop sooner or use less heat next time, and keep the recipe. If it didn’t, a coarser grind gets less out of the coffee.']],weak:[['g',-1,'The basket is already full, so a finer grind is the way to a stronger cup.']],strong:[['g',1,'Moka coffee is strong, so first try adding hot water or milk. If it’s still too much, grind coarser.']],good:[]}[S.taste]).filter(f=>Math.abs(w.g+f[1])<=4);
+ const L={sour:[finer,!nt&&room&&['t',3,'Hotter water also gets more out of the coffee.']],bitter:[coarser,!nt&&v>83&&['t',-3,'Cooler water also gets less out of the coffee.']],weak:[['d',1,'More coffee for the same water makes a stronger cup.'],['g',-1,'A finer grind gets more out of the same coffee.']],strong:[['d',-1,'Less coffee for the same water makes a lighter cup.'],['g',1,'A coarser grind gets less out of the same coffee.']],good:[]}[S.taste];
+ return L.filter(f=>f&&(f[0]==='t'||Math.abs(w[f[0]]+f[1])<=(f[0]==='g'?4:3)))}
+const mk=()=>key()+(usingMine()?'-my':''),setting=()=>S.mine[mk()]||'';
+const mugs=v=>{const q=Math.max(1,Math.round(v/62.5)),w=Math.floor(q/4),f=['','¼','½','¾'][q%4];return`(${Math.abs(v-q*62.5)>(imp()?v*.06:1)?'about ':''}${w||''}${f} ${q>4?'mugs':'mug'})`};
+function steps(m,c){const w=c.water,b=five(c.dose*2);
+ if(m.id==='press')return[{t:0,s:`Pour in all ${vol(w)}`,to:w,by:15,h:'Pour in circles to wet all the coffee, then leave it.'},{t:15,s:'Wait',h:'Leave it alone until 4:00.'},{t:240,s:'Stir the crust, then skim',h:'Scoop off the foam and floating bits.'},{t:270,s:'Leave it alone',h:'At least 5 minutes. Longer is better.'},{t:570,s:'Pour gently',h:'Rest the plunger on the surface. Don’t press.',end:1}];
+ if(m.id==='aero')return[{t:0,s:`Pour in all ${vol(w)}`,to:w,by:15,h:`Pour in circles to wet all the coffee, then put the plunger in about ${imp()?'half an inch':'1 cm'}.`},{t:15,s:'Wait',h:(S.scale===false?'':'Move it off the scale. ')+'Steep until 2:00.'},{t:120,s:'Swirl gently',h:'Hold the plunger and the base together.'},{t:130,s:'Let it settle',h:'About 30 seconds.'},{t:160,s:'Press gently',h:'All the way down, over about 30 seconds.'},{t:190,s:'Enjoy',h:'Then say how it tasted, and the recipe can adjust.',end:1}];
+ if(m.man)return[{t:0,s:'Pour the hot water into the base',h:c.r==='dark'?`Only about 70% full for a dark roast, ${vol(w)}.`:`Up to just below the valve, about ${vol(w)}.`},{t:1,s:'Basket in, screw the top on',h:'Hold the hot base in a towel.'},{t:2,s:'Low heat, lid open',h:'Below half power. Keep the lid open, so you can watch the flow.'},{t:3,s:'Coffee appears: turn the heat down',h:w<=130?'With a small pot, take it off the heat.':'Aim for a slow, steady flow. If your hob stays hot, slide the pot to the side.'},{t:4,s:'It sputters: close the lid, heat off',h:`Or at about ${vol(five(w*2/3))}. If your hob stays hot, lift the pot off. Then cool the base under the cold tap.`},{t:5,s:'Pour it straight away',h:'Too strong? Add hot water or milk.',end:1}];
+ const ns=S.scale===false,most=five(w*.6);
+ if(m.id==='kalita'){const b=five(w*.2),mid=w<=300?70:90,end=w<=300?180:240;return[{t:0,s:ns?'Wet all the coffee':`Pour ${vol(b)}`,to:b,by:15,h:ns?`About ${Math.max(1,Math.round(b/15))} tablespoons of water, in gentle circles.`:'Gentle circles, until all the coffee is wet.'},{t:30,s:ns?'Pour in just over half':`Pour to ${vol(most)}`,from:b,to:most,by:mid-10,h:'Half in circles, then half into the middle.'},{t:mid,s:ns?'Pour in the rest':`Pour to ${vol(w)}`,from:most,to:w,by:mid+30,h:'The same way again.'},{t:mid+30,s:'Let it drain',h:`Should finish between ${mmss(end-30)} and ${mmss(end)}.`},{t:end,s:'Enjoy',h:'Then say how it tasted, and the recipe can adjust.',end:1}]}
+ return[ns?{t:0,s:'Wet all the coffee, then swirl',to:b,by:10,h:`About ${Math.max(1,Math.round(b/15))} tablespoons of water, in circles. Swirl until no dry lumps are left.`}:{t:0,s:m.wide?`Pour ${vol(b).split(' ')[0]}–${vol(five(c.dose*3))}, then swirl`:`Pour ${vol(b)}, then swirl`,to:b,by:10,h:'Pour in circles to wet all the coffee. Swirl until no dry lumps are left.'},{t:45,s:ns?'Pour in just over half':`Pour to ${vol(most)}`,from:b,to:most,by:75,h:ns?`Steady circles, to about ${vol(most)} of your ${vol(w)}.`:'Steady pour, in circles.'},{t:75,s:ns?'Pour in the rest':`Pour to ${vol(w)}`,from:most,to:w,by:105,h:'Slower, gentler circles.'},{t:105,s:'Stir once each way, then swirl',h:'A light stir. Swirl once it has drained a little.'},{t:125,s:'Let it drain',h:w<400?'A small brew may finish sooner.':w>600?'A big brew may take longer.':`Should finish around ${mmss(m.end)}.`},{t:m.end,s:'Enjoy',h:'Then say how it tasted, and the recipe can adjust.',end:1}]}
+const ours=(c,k,v)=>c.o.includes(k)?`<b class="ours" style="font-weight:inherit">${v}</b>`:v;
+// Real beans of one coffee in the same light, only cropped: light = New England roast (400 F), medium = City (425 F), dark = French (460 F).
+// Photos by Dan Bollinger, Wikimedia Commons, CC BY-SA 3.0; the licence needs the credit line on the roast page.
+const bean=(v,c)=>`<span class="ph" style="background:${c} url(roast-${v}.webp) center/cover"></span>`;
+const CR='<p class="cr">Photos: <a href="https://commons.wikimedia.org/wiki/File:425_degrees_city_roast_coffee.png">Dan Bollinger</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped</p>';
+const pick=(k,v,pic,t,sub)=>`<button class="pick" id="p-${v}" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${pic}<span><b style="color:var(--ink)">${t}</b>${sub}</span><i>${S[k]===v?'Last used':''}</i></button>`;
+function draw(focus){document.documentElement.dataset.roast=S.roast||'medium';const m=M.find(m=>m.id===S.method),r=R.find(r=>r[0]===S.roast),top=reach();
+ const su=S.tips?2:!ready()||S.set?0:S.cb&&S.cold?3:asks()&&S.step?1:-1;coldOk=isCold();
+ $('crumbs').innerHTML=[['Method',isP()&&asks()?'Pour-over':m?.n],['Roast',r?.[1]],['Amount',S.mlSet&&!asks()&&(isM()?S.pot+'-cup':vol(ml()))]].map(([l,v],i)=>`<button id="c-${i}" data-i="${i}" ${i>top?'disabled':''} ${i===(su===1?0:S.step)?'aria-current="step"':''}><span>${l}</span>${v||'–'}</button>`).join('');
+ $('app').className=su===0?'home setup'+(ready()?'':' first'):su<0&&!S.step?'home':'';$('crumbs').hidden=su===0||su>1;$('set').hidden=su===0;$('over').hidden=su===0||su>1;
+ $('tip').hidden=su===0||su===2;$('back').innerHTML=su===0||su===2?'Done':BK;$('back').style.visibility=su===0&&!ready()||su<0&&!S.step?'hidden':'';
+ $('lead').hidden=su>=0||S.step!==0;$('q').className=su<0&&S.step===3?'sr':'';$('q').textContent=su<0?S.step===2&&isM()?'What size is your pot?':Q[S.step]:[ready()?'Settings':'Set up once',isP()?'Which pour-over?':'Which AeroPress?','Did you know?','Cold brew'][su];
+ $('view').innerHTML=su>=0?[settings,
+ ()=>isP()?PO.map(k=>{const m=M.find(m=>m.id===k);return`<button class="pick" id="o-${k}" data-po="${k}">${m.art}<span><b style="color:var(--ink)">${m.n}</b>Ready in ${m.time}</span><i>${S.po===k?'Last used':''}</i></button>`}).join(''):'<div class="roast aps">'+AP.map(([k,n,st,mx])=>`<button class="pick" id="a-${k}" data-ap="${k}"><span class="adw">${AD(k,...AS[k])}</span><span><b style="color:var(--ink)">${n}</b>${k==='go'?'With its own cup<br>':k==='xl'?'With a carafe<br>':''}Up to ${vol(snap(mx,mx))} of water</span><i>${S.ap===k?'Last used':''}</i></button>`).join('')+'</div><p class="cr">Less than the stated size: coffee and plunger need room.</p>',nug,coldPage][su]():[()=>`<div class="five" style="flex:1;display:flex;flex-direction:column">${MP.map(k=>{const m=M.find(m=>m.id===(k==='pour'?'v60':k)),on=k==='pour'?isP():S.method===k;return`<button class="pick" id="p-${k}" data-k="method" data-v="${k}" aria-pressed="${on}">${m.art}<span><b style="color:var(--ink)">${k==='pour'?'Pour-over':m.n}</b>${k==='pour'?'V60, Chemex or Kalita Wave':m.man?'Made on the stove':'Ready in '+m.time}</span><i>${on?'Last used':''}</i></button>`}).join('')}</div>`,
+ ()=>'<div class="roast">'+R.map(([v,t,d,c])=>pick('roast',v,bean(v,c),t+(PR[S.method][0]===v?'<em>Preferred</em>':''),S.method==='cold'&&v==='light'?d+'. Hoffmann would avoid it for cold brew':d)).join('')+'</div>'+CR,
+ ()=>isM()?`<div class="qty" style="padding-block:18px 0"><div class="pre4" style="margin-bottom:16px">${POT.map(([n])=>`<button id="z-${n}" data-pot="${n}" aria-pressed="${S.pot===n}">${n} cup${n>1?'s':''}</button>`).join('')}</div><div aria-live="polite"><span id="ml">${vol(five(potMl()*2/3)).replace(' ',' <small>')}</small></span><div id="mugs">in the cup, from ${vol(potMl())} of water</div></div><button class="cta" id="next">Go brew!</button><p class="note">The number on a pot means small espresso cups, not mugs. The basket has to be full, so the size sets the amount.${S.roast==='dark'?' For a dark roast the base is filled less.':''}</p></div>`:`<div class="qty"><div class="st"><button id="less" aria-label="Less" ${ml()-stp()<MIN-1?'disabled':''}>−</button><div aria-live="polite"><span id="ml">${vol(ml()).replace(' ',' <small>')}</small></span></div><button id="more" aria-label="More" ${ml()+stp()>lim()+.5?'disabled':''}>+</button></div><div id="mugs">${mugs(ml())}</div>
+ <div class="pre4">${[...new Set((isA()?[cap()/2,cap()-50,cap()].filter(v=>v>=125||v===cap()/2):mx()<MAX?[250,350,500]:[250,500,750,1000]).map(v=>snap(v)))].map((v,i)=>`<button id="q-${i+1}" data-ml="${v}" aria-pressed="${ml()===v}">${vol(v)}</button>`).join('')}</div><button class="cta" id="next">Go brew!</button><p class="note">${isA()?`Your AeroPress takes up to ${vol(snap(cap(),cap()))} of water. `:mx()<MAX?`The small 155 size takes about ${vol(snap(250))}, the bigger 185 about ${vol(snap(500))}. `:''}This is the water you pour. A mug is ${imp()?'about 8½ fl oz':'250 ml'}. You’ll get slightly less in the cup, because the grounds hold some back.</p></div>`,
+ ()=>{const c=recipe(m);return`<div class="res">${twk()?`<div class="two use"><button data-use="mine" id="use-mine" aria-pressed="${usingMine()}">My recipe</button><button data-use="rec" id="use-rec" aria-pressed="${!usingMine()}">Recommended</button></div>`:''}<div class="hero">${m.art}<p class="c">${ours(c,'d',(S.scale===false?'~':'')+dose(c.dose).replace(' tbsp',' tbsp'))}<small>coffee</small></p><p class="w">${vol(c.water)}<small>water</small></p><p>${m.man?`${vol(five(c.water*2/3))}<small>in the cup</small>`:m.cold?'12 h<small>in the fridge</small>':`${m.time}<small>brew time</small>`}</p></div>
+ <h2>Prepare:</h2><ol class="rows">${m.fil?`<li><b>${m.fil[0]}<small>${m.fil[1]}</small></b></li>`:''}${grRow(m,c)}<li><b>${m.put[0]}<small>${m.put[1]}</small></b></li>
+ <li><b>${m.man?`Boil at least ${vol(c.water)} of water<small>Just boiled goes in the base. Electric hob? Preheat it now</small>`:m.cold?`Measure ${vol(c.water)} of water<small>Room temperature is fine. No need to heat it${S.scale===false?`. Use a jug, or ${imp()?'an 8½ fl oz':'a 250 ml'} mug ${mugs(c.water)}`:''}</small>`:`${S.scale===false?`Measure ${vol(c.water)} of water, heat to `:'Heat the water to '}${ours(c,'t',c.t.replace('About','about'))}<small>${c.th}${S.scale===false?`. Use a jug, or ${imp()?'an 8½ fl oz':'a 250 ml'} mug ${mugs(c.water)}${m.pour?', plus extra for rinsing':''}`:''}</small>`}</b></li></ol>
+ <button class="cta" id="brew">${m.cold&&S.cold?'See your cold brew':'Start brewing'}</button>${S.brewed===key()?'<button class="cta quiet" id="fb" style="margin-top:8px">How did it taste?</button>':''}<details><summary>About this recipe${c.o?' (dotted = app’s tweak)':''}</summary>${usingMine()?`<div class="note"><p>This is your saved recipe: ${diff(now())} compared with the recommended one.</p><button id="del" style="color:var(--water);padding:0">Delete my recipe</button></div>`:''}<div class="note"><p>Based on ${m.by||'James Hoffmann’s video'}.${c.o?' A <span class="ours">dotted underline</span> marks the app’s tweak.':''} ${m.w} ${S.scale===false?`Without a scale, amounts are estimates: the app counts ${co(TB)} of ground coffee per level 15 ml tablespoon, but that varies with roast and grind.${isA()?` A level AeroPress scoop holds ${co(11.5)}, about 2½ tablespoons.`:''}`:imp()?`On a scale, that water weighs ${wt(c.water)}.`:'On a scale, 1 ml of water is 1 g.'}</p>${boil(S.alt)<97&&!m.man&&!m.cold?`<p>At ${len(S.alt)}, water boils at about ${deg(boil(S.alt))}. ${m.by?'If':'Hotter recipes can’t be followed exactly, so if'} your cup tastes sour or thin, try grinding a little finer. That advice is the app’s own.</p>`:''}<p>Preferred roast: ${PR[m.id][0]}. ${PR[m.id][1]} It’s a matter of taste, so use what you like.</p><p>Textures and microns are rough guides. Sizes and grinder starting points come from <a style="display:inline;padding:0" href="https://honestcoffeeguide.com/coffee-grind-size-chart/">Honest Coffee Guide</a>${S.grinder==='1Zpresso Q Air'?', except your Q Air’s, which follow <a style="display:inline;padding:0" href="https://1zpresso.coffee/grind-setting/">1Zpresso’s own chart</a>. A full turn is 30 clicks':''}.</p>${m.url?`<a href="${m.url}">Read the ${m.n} guide</a>`:`<a href="${HV+m.v}">Watch the ${m.n} video</a>`}</div></details></div>`},()=>feed(m)][S.step]();
+ if(focus){scrollTo(0,0);$('q').focus()}}
+const stp=()=>imp()?FL:isA()?25:50,snap=(v,t=lim())=>{const u=imp()?FL:t<=500?25:50,r=Math.max(Math.ceil(MIN/u-.01),Math.min(Math.floor(t/u+.001),Math.round(v/u)));return r*u};
+const boilLine=()=>`At ${len(S.alt)}, water boils at about ${deg(boil(S.alt))}`;
+const altForm=()=>`<div class="pair"><label for="alt">Altitude<select id="alt">${Array.from({length:TOP/100+1},(_,i)=>i*100).map(h=>`<option value="${h}" ${h===S.alt?'selected':''}>${len(h)}</option>`).join('')}</select></label><label for="city">Or a city<select id="city"><option value="">Choose</option>${CITY.map(([n,h])=>`<option value="${near(h)}">${n}</option>`).join('')}</select></label></div><div class="boil" id="boil" aria-live="polite">${boilLine()}</div>`;
+const key=()=>S.method+'-'+S.roast,gd=()=>GD.find(g=>g[0]===S.grinder);
+const grForm=()=>`<label for="grinder">Your grinder (optional)<select id="grinder"><option value="">Not listed</option>${GD.map(g=>`<option ${g[0]===S.grinder?'selected':''}>${g[0]}</option>`).join('')}</select></label>`;
+const two=(k,o)=>`<div class="two">${o.map(([v,t,on])=>`<button data-${k}="${v}" id="${k}-${v}" aria-pressed="${on}">${t}</button>`).join('')}</div>`;
+function settings(){const first=!ready(),n=Object.keys(S.tw).length;return`<div class="form">${two('u',[['metric','Metric',S.units==='metric'],['imperial','Imperial',S.units==='imperial']])}${two('sc',[['yes','I have a scale',S.scale===true],['no','No scale',S.scale===false]])}${altForm()}${grForm()}
+ ${first?`<button class="cta" id="altok">Save and start</button>`
+ :wipe?`<div class="nug" style="padding:0"><p class="care"><b>Delete everything and start fresh?</b><br>This removes your settings${n?`, ${n} saved recipe${n>1?'s':''}`:', any saved recipes'} and your grinder settings from this device. It can’t be undone.</p></div><div class="two"><button id="wno">Cancel</button><button id="wyes" style="background:#b3261e;color:#fff">Delete everything</button></div>`
+ :`<button id="wipe" style="justify-self:start;color:var(--water);font-weight:500;padding:0">Reset the app</button>`}</div>`}
+let edit=false;
+const diff=w=>[w.g&&stepsTxt(w.g),w.t&&(imp()?Math.round(Math.abs(w.t)*1.8)+'°F':Math.abs(w.t)+'°C')+(w.t<0?' cooler':' hotter'),w.d&&Math.abs(w.d)*10+'% '+(w.d<0?'less':'more')+' coffee'].filter(Boolean).join(', ')||'no change';
+function grSet(m,c){const g=gd(),k=setting(),rec=S.mine[key()];
+ if(k)return[esc(k),'your own setting'];
+ if(usingMine()&&c.k&&rec)return[`${c.k<0?'Finer':'Coarser'} than ${esc(rec)}`,'save the new setting once you find it'];
+ if(rec)return[esc(rec),'your own setting'];
+ if(g)return[start(g,target(m),c.k),'start here'];
+ const o=R.map(r=>[r[1].toLowerCase(),S.mine[S.method+'-'+r[0]]]).find(x=>x[1]);
+ return['Not saved yet',o?`you use ${esc(o[1])} for ${o[0]} roast`:'pick your grinder or save a setting']}
+function grRow(m,c){const[a,b]=grSet(m,c),r=R.find(r=>r[0]===S.roast)[1].toLowerCase();
+ return`<li><b>Grind ${S.scale===false?'about ':''}${dose(c.dose,c.base)} ${ours(c,'g',c.g.toLowerCase())}<small>${S.scale===false?'Level tablespoons of ground coffee. ':''}${c.k?`About ${c.u} microns`:`${GR[c.g][0][0].toUpperCase()+GR[c.g][0].slice(1)}, about ${GR[c.g][1]} microns`}</small><small>${a==='Not saved yet'?'Grinder setting: not saved yet':`<strong style="color:var(--ink)">${a}</strong> (${b})`}</small></b><button id="edit" aria-expanded="${edit}">${edit?'Done':a==='Not saved yet'?'Set':'Change'}</button>${edit?`<div class="ed"><label for="mine">My setting for ${m.n}, ${r} roast${usingMine()?', my recipe':''}<input id="mine" maxlength="30" autocomplete="off" placeholder="For example, 18 clicks" value="${esc(setting())}"></label>${grForm()}</div>`:''}</li>`}
+let coldOk=false;
+const isCold=()=>!!S.cold&&Date.now()>=S.cold.at+STEEP;
+const when=t=>{const d=new Date(t),n=new Date(),q=Math.round((new Date(d).setHours(0,0,0,0)-n.setHours(0,0,0,0))/864e5);return(q===0?'today':q===1?'tomorrow':q===-1?'yesterday':d.toLocaleDateString('en',{weekday:'long'}))+' at '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+function coldPage(){const c=S.cold,ok=isCold(),t=when(c.at+STEEP),L=ok?[['Pour it off gently','Leave the grounds at the bottom. No straining needed'],['Drink it today','Over ice if you like. It tastes flatter by the second day']]:[[`Pour ${vol(c.ml)} of water on the coffee`,'Pour in circles to wet it all, then stir until there are no dry lumps'],['Put the lid on','So it doesn’t pick up fridge smells'],['Leave it in the fridge','12 hours, so the grounds sink. Don’t shake it']];
+ return`<div class="res" style="padding-top:16px"><div class="boil">${ok?'Ready since':'Ready'}<b style="display:block;font-size:30px;line-height:1.15;color:var(--water)">${t[0].toUpperCase()+t.slice(1)}</b></div><h2>${ok?'Now:':'Do this first:'}</h2><ol class="rows">${L.map(([a,b])=>`<li><b>${a}<small>${b}</small></b></li>`).join('')}</ol>${ok?'':'<p class="note">You can close the app; the time is remembered on this device. It can’t alert you, so set an alarm if you like.</p>'}<button class="cta${ok?'':' quiet'}" id="cdone">${ok?'How did it taste?':'I’m pouring it now'}</button><button class="cta quiet" id="cstop" style="margin-top:8px">${ok?'Skip, I’m done':'Cancel this brew'}</button></div>`}
+const apply=f=>{const w={...now()};w[f[0]]+=f[1];return w};
+function feed(m){
+ if(!S.taste)return TA.map(([v,t,d])=>`<button class="pick" id="t-${v}" data-taste="${v}"><b style="grid-column:1/3">${t}<br><span>${d}</span></b></button>`).join('');
+ const back='<button class="cta quiet" id="keep">Keep the recipe as it is</button>',F=fixes(m);
+ if(S.taste==='good')return`<div class="form"><div class="boil">Good. Brew it the same way next time.</div><p>If you found a grinder setting you like, save it on the recipe page.</p><button class="cta" id="keep">Back to my recipe</button></div>`;
+ if(!F.length)return`<div class="form"><p>You’ve already changed this recipe about as far as makes sense. Try the recommended recipe again, or different beans.</p>${back}</div>`;
+ const f=F[S.second&&F[1]?1:0],o=F[S.second?0:1],a=recipe(m),b=recipe(m,apply(f)),g=gd();
+ const row={g:['Grind',a.g,b.g,`about ${b.u} microns`+(g&&!S.mine[key()]&&!setting()?`; ${g[0]}: ${start(g,target(m),b.k)}`:'')],t:['Water',a.t,b.t,b.th],d:['Coffee',dose(a.dose,a.base),dose(b.dose,b.base),`for ${vol(b.water)} of water`]}[f[0]];
+ const nm={g:f=>f[1]<0?'grind finer':'grind coarser',t:f=>f[1]<0?'use cooler water':'use hotter water',d:f=>f[1]<0?'use less coffee':'use more coffee'};
+ return`<div class="form"><p style="font-size:16px;color:var(--ink)">${f[2]}</p><div class="chg"><span>${row[0]}</span><s>${row[1]}</s><b>${row[2]}</b><span style="color:var(--soft)">${row[3]}</span></div>
+ ${f[0]==='g'?`<label for="newset">New grinder setting, if you know it<input id="newset" maxlength="30" autocomplete="off" placeholder="${setting()||S.mine[key()]?'You use '+esc(setting()||S.mine[key()])+' now':'For example, 18 clicks'}"></label>`:''}
+ <button class="cta" id="savetw">Save as my recipe</button>${o?`<button class="cta quiet" id="other">Or ${nm[o[0]](o)} instead</button>`:''}${back}<p>The recommended recipe stays available. Step sizes are the app’s own estimate.</p></div>`}
+const go=i=>{if(i>0&&S.method)S.picked=true;setTimeout(tick);edit=false;if(i!==4){S.taste=null;S.second=false}S.step=i;draw(true);save()};
+// Moka pot steps go by eye: their t is a step number and the person taps on
+const man=()=>!!M.find(m=>m.id===S.run?.id)?.man,at=()=>man()?S.run.k||0:el();
+const el=()=>S.run?(S.run.acc+(S.run.at?Date.now()-S.run.at:0))/1000:0;
+const cur=()=>{const m=M.find(m=>m.id===S.run.id);return[m,steps(m,S.run.c)]};
+const over=()=>S.run&&at()>=cur()[1].at(-1).t;
+// Start brewing reopens a brew in progress only if it is this same recipe; the bar always reopens it
+function open(id){if(id){const c=recipe(M.find(m=>m.id===id));if(!S.run||over()||JSON.stringify(c)!==JSON.stringify(S.run.c)){awake(false);S.run={id,c,acc:0,at:0}}}
+ last=-1;list();if(!$('dlg').open)$('dlg').showModal();if(man()&&!S.run.at)$('play').onclick();tick();save()}
+function list(){const[m,s]=cur(),c=S.run.c;$('dname').textContent=`${m.n}: ${dose(c.dose,c.base)} coffee, ${vol(c.water)} water`;
+ $('steps').innerHTML=`<li class="pre">${m.man?'Coffee in the basket, water just boiled. Watch the pot and tap on as you go.':`${m.fil?'Filter and coffee':'Coffee'} in, water at ${c.t.replace('About','about')}.`}${S.scale===false||m.man?'':imp()?' On a scale, 1 fl oz of water reads as about 1 oz.':' On a scale, 1 ml of water reads as 1 g.'}</li>`+s.map(x=>`<li><span>${m.man?x.t+1:mmss(x.t)}</span><span><b>${x.s}</b><br>${x.h}</span></li>`).join('')}
+function beep(n){if(navigator.vibrate)try{navigator.vibrate(200)}catch{}if(!audio)return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.22;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)}}
+const x0=(e,s)=>e>=s.at(-1).t;
+// Only a running clock can end by itself. A moka brew or a paused one can't, so it counts as left behind 10 minutes after the last tap, or a minute after leaving the app
+const loose=()=>!!S.run&&(man()||!S.run.at),stale=()=>loose()&&!$('dlg').open&&Date.now()-(S.run.tap||0)>6e5;let hid=0;
+function tick(){if(stale()){endRun();if(S.step===3&&!S.set&&!S.tips)draw()}const r=S.run,live=r&&(r.at||r.acc);const cb=!live&&S.cold&&!(S.cb&&!S.set&&!S.tips);$('bar').hidden=!live&&!cb||S.set&&!S.tips||!ready();if(cb){$('barname').textContent='Cold brew';$('bartime').textContent=isCold()?'Ready to pour':'Ready '+when(S.cold.at+STEEP)}if(S.cold&&isCold()!==coldOk){coldOk=isCold();if(coldOk){beep(3);if(S.cb&&!S.set&&!S.tips)draw()}}if(!r)return;const e=at(),[m,s]=cur(),mn=!!m.man;
+ $('clock').textContent=mmss(el());$('clock').hidden=mn;$('reset').textContent=mn?'Restart':'Reset';if(live){$('barname').textContent=m.n+(mn?'':' timer');$('bartime').textContent=mn?`Step ${e+1} of ${s.length}`:mmss(el())}$('skip').hidden=mn;$('play').style.gridColumn=mn?'2/4':'';
+ $('play').textContent=x0(e,s)?'How did it taste?':r.at?mn?'Next step':'Pause':r.acc?'Resume':'Start';
+ let i=s.length-1;while(s[i].t>e)i--;const x=s[i],nx=s[i+1],ci=m.id==='kalita'&&i?'Circles, then the middle':'Pour in circles';
+ if(!live){$('now').textContent='Ready when you are';$('sub').textContent='Start the timer as you pour.'}
+ else{if(i!==last){$('now').textContent=x.s;if(!mn&&last>=0&&r.at&&i>last)beep(x.end?3:2)}
+  $('sub').textContent=x.to&&e<x.by?S.scale===false?`${ci} until ${mmss(x.by)}`:`${ci}, about ${vol(five((x.from||0)+(x.to-(x.from||0))*(e-x.t)/(x.by-x.t)))} by now`:nx&&!mn?`Next in ${mmss(Math.ceil(nx.t-e))}: ${nx.s.toLowerCase()}`:x.h}
+ if(i!==last||!live){[...$('steps').children].slice(1).forEach((l,k)=>{l.className=live?k<i?'done':k===i?'on':'':''});if(live&&$('dlg').open){const l=$('steps').children[i+1];$('steps').scrollTop=l.offsetTop-$('steps').offsetTop-60}}
+ if(r.at&&nx===undefined&&!$('dlg').open){endRun();if(S.step===3)draw();return}
+ // the recipe is finished: stop the clock at its last step
+ if(r.at&&!mn&&!nx){r.acc=x.t*1000;r.at=0;awake(false);save()}
+ last=live?i:-1;$('skip').disabled=!live||!nx}
+// Ends a brew that has finished or been left behind
+function endRun(){awake(false);S.run=null;last=-1;$('bar').hidden=true;save()}
+async function awake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}}
+$('crumbs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){S.askAp=S.askPo=false;go(+b.dataset.i)}};
+$('tip').onclick=()=>{S.tips=true;go(S.step)};
+const turn=n=>{const l=tl().length;S.pos[tk()]=(tp()+n+l)%l};
+$('back').onclick=()=>{if(S.tips){S.tips=false;turn(1);return go(S.step)}wipe=false;if(ready()&&!S.set&&S.cb){S.cb=false;return go(S.step)}if(ready()&&!S.set&&asks()&&S.step)return go(0);if(ready()&&!S.set&&(isA()||isP())&&S.step===1){S[isA()?'askAp':'askPo']=true;return go(1)}if(S.set){S.set=false;return go(S.step)}if(S.step===4&&S.taste){S.taste=null;S.second=false;return go(4)}go(Math.max(0,S.step-1))};
+$('set').onclick=()=>{S.tips=false;S.set=true;go(S.step)};
+$('dset').onclick=()=>{$('dlg').close();S.tips=false;S.set=true;go(S.step)};
+$('over').onclick=()=>{awake(false);S={...NEW(),units:S.units,scale:S.scale,alt:S.alt,altSet:S.altSet,grinder:S.grinder,ap:S.ap,po:S.po,pot:S.pot,mine:S.mine,tw:S.tw,use:S.use,pos:S.pos};last=-1;tick();go(0)};
+$('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.u){S.units=d.u;S.ml=snap(S.ml,MAX);S.aml=snap(S.aml,cap());draw();$(b.id).focus();return save()}
+ if(d.sc){S.scale=d.sc==='yes';draw();$(b.id).focus();return save()}
+ if(b.id==='wipe'||b.id==='wno'){wipe=b.id==='wipe';draw();$(wipe?'wno':'wipe').focus();return}
+ if(b.id==='wyes'){awake(false);wipe=false;S=NEW();last=-1;tick();return go(0)}
+ if(b.id==='nn'||b.id==='np'){turn(b.id==='nn'?1:-1);draw();$('nh').focus();return save()}
+ if(d.ap){S.ap=d.ap;S.askAp=false;S.aml=snap(S.aml,cap());return go(S.step)}
+ if(d.po){S.method=S.po=d.po;S.askPo=false;return go(S.step)}
+ if(d.pot){S.pot=+d.pot;draw();$(b.id).focus();return save()}
+ if(b.id==='cstop'){S.cold=null;S.cb=false;return go(S.step)}
+ if(b.id==='cdone'){S.method='cold';S.roast=S.cold.r;S.ml=S.cold.ml;S.mlSet=true;S.brewed=key();S.cold=null;S.cb=false;return go(4)}
+ if(b.id==='altok'){S.altSet=true;S.set=false;return go(S.step)}
+ if(d.use){S.use[key()]=d.use;edit=false;draw();$(b.id).focus();return save()}
+ if(b.id==='fb')return go(4);
+ if(d.taste){S.taste=d.taste;S.second=false;return go(4)}
+ if(b.id==='other'){S.second=!S.second;draw(true);return save()}
+ if(b.id==='keep'){S.brewed=null;return go(3)}
+ if(b.id==='del'){delete S.tw[key()];delete S.use[key()];delete S.mine[key()+'-my'];return go(3)}
+ if(b.id==='savetw'){const m=M.find(m=>m.id===S.method),F=fixes(m),f=F[S.second&&F[1]?1:0],w=apply(f),n=$('newset')?.value.trim(),old=setting();
+  S.brewed=null;S.tw[key()]=w;S.use[key()]='mine';if(f[0]==='g'){if(n)S.mine[key()+'-my']=n;else delete S.mine[key()+'-my']}else if(old)S.mine[key()+'-my']=old;return go(3)}
+ if(b.id==='edit'){edit=!edit;draw();$(edit?'mine':'edit').focus();return}
+ if(d.k){S[d.k]=d.v==='pour'?S.po||'v60':d.v;if(d.k==='method'&&S.run)endRun();if(d.k==='method'){S.askAp=isA();S.askPo=isP()}return go(S.step+1)}
+ if(b.id==='next'){S.mlSet=true;return go(3)}
+ if(b.id==='brew'){if(S.method!=='cold')return open(S.method);S.cold??={at:Date.now(),r:S.roast,ml:ml()};S.cb=true;return go(3)}
+ setMl(d.ml?+d.ml:snap(ml()+(b.id==='more'?stp():-stp())));draw();$(b.id).focus();save()};
+$('view').oninput=e=>{const t=e.target;if(t.id==='mine'){const v=t.value.trim();if(v)S.mine[mk()]=v;else delete S.mine[mk()]}else return;save()};
+$('view').onchange=e=>{const t=e.target;if(t.id==='city'&&t.value){S.alt=+t.value;$('alt').value=S.alt;$('boil').textContent=boilLine()}
+ else if(t.id==='alt'){S.alt=+t.value;$('city').value='';$('boil').textContent=boilLine()}
+ else if(t.id==='grinder'){S.grinder=t.value;if(!S.set){draw();$('grinder').focus()}}else return;save()};
+$('bar').onclick=()=>{if(S.run&&(S.run.at||S.run.acc))return open();if(S.cold){S.tips=false;S.cb=true;go(S.step)}};$('close').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>{if(over()||man()&&!S.run.k){awake(false);S.run=null}tick();save()};
+$('play').onclick=()=>{const r=S.run;if(over()){S.method=r.id;if(r.c.r)S.roast=r.c.r;S.set=false;S.tips=false;$('dlg').close();return go(4)}r.tap=Date.now();try{audio??=new AudioContext();audio.resume()}catch{}if(man()&&r.at){r.k=(r.k||0)+1}else if(r.at){r.acc+=Date.now()-r.at;r.at=0;awake(false)}else{r.at=Date.now();awake(true);S.brewed=r.id+'-'+(r.c.r||S.roast);if(S.step===3&&!S.set&&!S.tips)draw()}tick();save()};
+$('reset').onclick=()=>{const r=S.run;r.acc=0;r.k=0;last=-1;if(!man()){r.at=0;awake(false)}$('steps').scrollTop=0;tick();save()};
+$('skip').onclick=()=>{const s=cur()[1],e=el(),n=s.find(x=>x.t>e);if(n){S.run.tap=Date.now();S.run.acc+=(n.t-e)*1000;tick();save()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(loose()&&!$('dlg').open&&hid&&Date.now()-hid>6e4)endRun();if(S.run?.at)awake(true);tick()});
+const boot=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}load(d);if(d?.step===undefined&&START_AT_METHOD)Object.assign(S,{run:S.run&&!loose()&&!over()?S.run:null,picked:false,step:0,set:false,tips:false,askAp:false,askPo:false,cb:false,taste:null,second:false});else if(loose()&&!d?.dl)S.run=null;draw();if(S.run)d?.dl?open():list();tick();setInterval(tick,200)};
+boot();
+// Works offline once opened, and asks the browser to keep the saved recipes
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+}</script></body></html>
