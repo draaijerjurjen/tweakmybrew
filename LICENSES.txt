@@ -1,3 +1,8 @@
+TweakmyBrew
+© 2026 Jurjen. All rights reserved.
+This covers TweakmyBrew's own text, design and code. Please ask before you copy, change or reuse them.
+The font and photos below belong to their makers and keep their own licences.
+
 Gabarito font: SIL Open Font License 1.1
 
 Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
