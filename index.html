@@ -466,9 +466,10 @@ function findAlt(){const b=$('find'),me=++ask,say=t=>{if(me!==ask)return;ask++;c
  if(!navigator.geolocation)return say('This browser can’t share your location.'+own);
  b.textContent='Looking…';b.setAttribute('aria-disabled','true');$('found').hidden=true;
  navigator.geolocation.getCurrentPosition(p=>{if(me!==ask||!$('find'))return;const h=p.coords.altitude,x=p.coords.altitudeAccuracy;
-  if(typeof h!=='number'||!isFinite(h)||x>300)return say('Your device didn’t give a usable altitude.'+own);
+  // Without a real reading some devices report exactly 0, or an accuracy of 0 or less. That must not replace the saved altitude
+  if(typeof h!=='number'||!isFinite(h)||Math.abs(h)<.01||typeof x==='number'&&!(x>0&&x<=300))return say('Your device couldn’t measure your altitude.'+own);
   S.alt=Math.max(0,near(h));save();if($('alt')){$('alt').value=S.alt;$('city').value='';$('boil').textContent=boilLine()}
-  say(h>TOP+50?`You’re higher than this list goes, so it’s set to ${len(S.alt)}.`:h<-50?`You’re below sea level, so it’s set to ${len(0)}.`:'Found it. This app doesn’t save or send your location.')},
+  say(h>TOP+50?`You’re higher than this list goes, so it’s set to ${len(S.alt)}.`:h<-50?`You’re below sea level, so it’s set to ${len(0)}.`:`Found it: you’re at about ${len(S.alt)}. This app doesn’t save or send your location.`)},
  e=>say(e.code===1?'Location isn’t allowed. Allow it in your phone or browser settings, or choose from the lists above.':'Your location couldn’t be found.'+own),
  {enableHighAccuracy:true,timeout:20000,maximumAge:6e4})}
 $('view').addEventListener('click',e=>{if(e.target.id==='find'&&!e.target.hasAttribute('aria-disabled'))findAlt()});
