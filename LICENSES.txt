@@ -1,7 +1,7 @@
 TweakmyBrew
 © 2026 Jurjen. All rights reserved.
 This covers TweakmyBrew's own text, design and code. Please ask before you copy, change or reuse them.
-The font and photos below belong to their makers and keep their own licences.
+The font, photos and map data below belong to their makers and keep their own licences.
 
 Gabarito font: SIL Open Font License 1.1
 
@@ -103,3 +103,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 Roast photos (roast-light, roast-medium, roast-dark): Dan Bollinger, Wikimedia Commons, CC BY-SA 3.0
 https://creativecommons.org/licenses/by-sa/3.0/
 Cropped. The credit is also shown in the app.
+
+Find my altitude
+Place names: © OpenStreetMap contributors, Open Database License, looked up with Nominatim
+https://www.openstreetmap.org/copyright
+Heights: Terrain Tiles by Mapzen on AWS. Global SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey; all sources:
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md

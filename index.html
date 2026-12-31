@@ -53,7 +53,7 @@ main{flex:1;display:flex;flex-direction:column;width:100%;max-width:640px;margin
 label{display:block;font-weight:500}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ed label+label{margin-top:12px}
 input,select{display:block;width:100%;font:500 18px Gabarito,sans-serif;color:var(--ink);background:var(--alt);border-radius:12px;min-height:48px;padding:0 12px;margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{background:var(--alt);border-radius:12px;min-height:56px;font-weight:500}.two [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#find{border:1px solid var(--edge);background:var(--alt);border-radius:12px;min-height:48px;font-weight:500}#find[aria-disabled=true]{opacity:.7}#found{margin:0;font-size:16px;line-height:1.35}
+#find{border:1px solid var(--edge);background:var(--alt);border-radius:12px;min-height:48px;font-weight:500}#find[aria-disabled=true]{opacity:.7}#found{margin:0;font-size:15px;line-height:1.35}#found small{display:block;font-size:13px;color:var(--soft)}#found a{color:inherit}
 .boil{background:var(--alt);border-radius:12px;padding:14px;font-size:18px;font-weight:500}.chg{border-block:1px solid var(--line);padding:8px 0}.chg b{display:block;font-size:21px;line-height:1.2}.chg s{color:var(--soft);display:block}
 .pick em{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--bean);color:var(--bg);font-style:normal;font-weight:500;font-size:14px;line-height:1.4;vertical-align:3px}
 .roast{flex:1;display:flex;flex-direction:column}.roast .pick{grid-template-columns:min(28vw,150px) minmax(0,1fr) auto;padding:0 16px 0 0;min-height:112px}.ph{align-self:stretch}.cr{margin:0;padding:6px 16px 0;font-size:13px;color:var(--soft)}.cr a{color:inherit}
@@ -316,7 +316,7 @@ function draw(focus){document.documentElement.dataset.roast=S.roast||'medium';co
  if(focus){scrollTo(0,0);$('q').focus()}}
 const stp=()=>imp()?FL:isA()?10:50,snap=(v,t=lim())=>{const u=imp()?FL:isA()?10:t<=500?25:50,r=Math.max(Math.ceil(MIN/u-.01),Math.min(Math.floor(t/u+.001),Math.round(v/u)));return r*u};
 const boilLine=()=>`At ${len(S.alt)}, water boils at about ${deg(boil(S.alt))}`;
-const altForm=()=>`<div class="pair"><label for="alt">Your altitude<select id="alt">${Array.from({length:TOP/100+1},(_,i)=>i*100).map(h=>`<option value="${h}" ${h===S.alt?'selected':''}>${len(h)}</option>`).join('')}</select></label><label for="city">Or choose a city<select id="city"><option value="">Choose</option>${CITY.map(([n,h])=>`<option value="${near(h)}">${n}</option>`).join('')}</select></label></div><button id="find">Find my altitude</button><p id="found" role="status" hidden></p><div class="boil" id="boil" aria-live="polite">${boilLine()}</div>`;
+const altForm=()=>`<div class="pair"><label for="alt">Your altitude<select id="alt">${Array.from({length:TOP/100+1},(_,i)=>i*100).map(h=>`<option value="${h}" ${h===S.alt?'selected':''}>${len(h)}</option>`).join('')}</select></label><label for="city">Or choose a city<select id="city"><option value="">Choose</option>${CITY.map(([n,h])=>`<option value="${near(h)}">${n}</option>`).join('')}</select></label></div><button id="find">Find my altitude</button><p id="found" role="status">${NOTE}</p><div class="boil" id="boil" aria-live="polite">${boilLine()}</div>`;
 const key=()=>S.method+'-'+S.roast,PG={Fine:0,Medium:2,Coarse:4},noG=()=>S.grinder==='none',gd=()=>GD.find(g=>g[0]===S.grinder);
 const grForm=()=>`<div${noG()?' class="pair"':''}><label for="grinder">${noG()?'Your grinder':'Your grinder (optional)'}<select id="grinder"><option value="none" ${noG()?'selected':''}>No grinder</option><option value="" ${S.grinder?'':'selected'}>Not listed</option>${GD.map(g=>`<option ${g[0]===S.grinder?'selected':''}>${g[0]}</option>`).join('')}</select></label>${noG()?`<label for="pre">Pre-ground coffee<select id="pre">${['Coarse','Medium','Fine'].map(x=>`<option value="${x}" ${x===S.pre?'selected':''}>${x}</option>`).join('')}</select></label>`:''}</div>`;
 const two=(k,o)=>`<div class="two">${o.map(([v,t,on])=>`<button data-${k}="${v}" id="${k}-${v}" aria-pressed="${on}">${t}</button>`).join('')}</div>`;
@@ -459,21 +459,38 @@ $('view').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  if(b.id==='brew'){if(S.method!=='cold')return open(S.method);S.cold??={at:Date.now(),r:S.roast,ml:ml()};S.cb=true;return go(3)}
  setMl(d.ml?+d.ml:snap(ml()+(b.id==='more'?stp():-stp())));draw();$(b.id).focus();save()};
 $('view').oninput=e=>{const t=e.target;if(t.id==='mine'){const v=t.value.trim();if(v)S.mine[mk()]=v;else delete S.mine[mk()]}else return;save()};
-// Find my altitude. A newer choice in the lists wins over a reading that is still on its way (ask)
+// Find my altitude. The device gives its position; the height comes from the device if it has a real reading, otherwise from an open height map (Terrain Tiles on AWS), and the place name from OpenStreetMap.
+// OpenStreetMap gets the position rounded to 0.01 degree (about 1 km); the height map only learns which map square (up to 10 km wide) was opened, the exact spot is read on the device.
+// A newer choice in the lists wins over an answer that is still on its way (ask)
+const NOTE='Uses online map services. They get only your rough location, and this app doesn’t save it.';
 let ask=0;
-function findAlt(){const b=$('find'),me=++ask,say=t=>{if(me!==ask)return;ask++;const f=$('found');if(!f)return;f.textContent=t;f.hidden=false;$('find').textContent='Find my altitude';$('find').removeAttribute('aria-disabled')},
- own=' Please choose from the lists above.';
+const answer=(t,credit)=>{const f=$('found');if(!f)return;f.textContent=t;if(credit){const c=document.createElement('small');c.innerHTML=(credit[0]?' Place: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.':'')+(credit[1]?' Height: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen, USGS and others</a>.':'');f.append(c)}$('find').textContent='Find my altitude';$('find').removeAttribute('aria-disabled')};
+const get=(u,ms=10000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal,credentials:'omit'}).then(r=>r.ok?u.endsWith('.png')?r.arrayBuffer():r.json():Promise.reject()).finally(()=>clearTimeout(t))};
+// The height map is a PNG with the height in its colours. It is unpacked here and not through a canvas, because browsers may change canvas colours slightly for privacy, and one step of red is 256 m
+async function mapHeight(la,lo){const n=4096,X=(lo+180)/360*n,Y=(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n,tx=Math.min(n-1,Math.floor(X)),ty=Math.floor(Y);if(!(ty>=0&&ty<n))throw 0;
+ const b=new Uint8Array(await get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/${tx}/${ty}.png`)),v=new DataView(b.buffer),z=[];
+ if(v.getUint32(16)!==256||v.getUint32(20)!==256||b[24]!==8||b[25]!==2||b[28])throw 0;
+ for(let i=8;i<b.length;){const l=v.getUint32(i);if(v.getUint32(i+4)===0x49444154)z.push(b.subarray(i+8,i+8+l));i+=12+l}
+ const d=new Uint8Array(await new Response(new Blob(z).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),W=768,px=Math.min(255,Math.floor((X-tx)*256))*3,py=Math.floor((Y-ty)*256);let up=new Uint8Array(W);
+ for(let y=0;y<=py;y++){const o=y*(W+1),f=d[o],r=new Uint8Array(W);for(let x=0;x<W;x++){const a=x>2?r[x-3]:0,u=up[x],c=x>2?up[x-3]:0,p=a+u-c,pa=Math.abs(p-a),pb=Math.abs(p-u),pc=Math.abs(p-c);r[x]=d[o+1+x]+(f===1?a:f===2?u:f===3?(a+u)>>1:f===4?(pa<=pb&&pa<=pc?a:pb<=pc?u:c):0)}up=r}
+ const h=up[px]*256+up[px+1]+up[px+2]/256-32768;if(!(h>-12000&&h<9000))throw 0;return h}
+const placeName=async(la,lo)=>{const a=(await get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=13&accept-language=en&lat=${la.toFixed(2)}&lon=${lo.toFixed(2)}`)).address||{};return a.village||a.town||a.city||a.hamlet||a.suburb||a.municipality||a.county||''};
+function findAlt(){const b=$('find'),me=++ask,own=' Please choose from the lists above.',say=(t,c)=>{if(me!==ask)return;ask++;answer(t,c)};
  if(!navigator.geolocation)return say('This browser can’t share your location.'+own);
- b.textContent='Looking…';b.setAttribute('aria-disabled','true');$('found').hidden=true;
- navigator.geolocation.getCurrentPosition(p=>{if(me!==ask||!$('find'))return;const h=p.coords.altitude,x=p.coords.altitudeAccuracy;
+ b.textContent='Looking…';b.setAttribute('aria-disabled','true');
+ navigator.geolocation.getCurrentPosition(async p=>{if(me!==ask||!$('find'))return;const{latitude:la,longitude:lo,accuracy:r,altitude:h0,altitudeAccuracy:x}=p.coords;
   // Without a real reading some devices report exactly 0, or an accuracy of 0 or less. That must not replace the saved altitude
-  if(typeof h!=='number'||!isFinite(h)||Math.abs(h)<.01||typeof x==='number'&&!(x>0&&x<=300))return say('Your device couldn’t measure your altitude.'+own);
-  S.alt=Math.max(0,near(h));save();if($('alt')){$('alt').value=S.alt;$('city').value='';$('boil').textContent=boilLine()}
-  say(h>TOP+50?`You’re higher than this list goes, so it’s set to ${len(S.alt)}.`:h<-50?`You’re below sea level, so it’s set to ${len(0)}.`:`Found it: you’re at about ${len(S.alt)}. This app doesn’t save or send your location.`)},
+  const real=typeof h0==='number'&&isFinite(h0)&&Math.abs(h0)>=.01&&!(typeof x==='number'&&!(x>0&&x<=300)),near5=!(r>5000);
+  const[h,name]=await Promise.all([real?h0:near5?mapHeight(la,lo).catch(()=>null):null,near5?placeName(la,lo).catch(()=>''):'']);
+  if(me!==ask||!$('find'))return;
+  if(h===null)return say(!near5?'Your device only knows roughly where you are, so your altitude isn’t certain.'+own:'Your altitude couldn’t be looked up. Check your internet connection, or choose from the lists above.');
+  S.alt=Math.max(0,near(h));save();$('alt').value=S.alt;$('city').value='';$('boil').textContent=boilLine();
+  const at=name?name+', ':'';
+  say(h>TOP+50?`Found it: ${at}higher than this list goes, so it’s set to ${len(S.alt)}.`:h<-50?`Found it: ${at}below sea level, so it’s set to ${len(0)}.`:`Found it: ${at}about ${len(S.alt)}.`,[name,!real])},
  e=>say(e.code===1?'Location isn’t allowed. Allow it in your phone or browser settings, or choose from the lists above.':'Your location couldn’t be found.'+own),
  {enableHighAccuracy:true,timeout:20000,maximumAge:6e4})}
 $('view').addEventListener('click',e=>{if(e.target.id==='find'&&!e.target.hasAttribute('aria-disabled'))findAlt()});
-$('view').onchange=e=>{const t=e.target;if(t.id==='city'||t.id==='alt'){ask++;$('found').hidden=true;$('find').textContent='Find my altitude';$('find').removeAttribute('aria-disabled')}if(t.id==='city'&&t.value){S.alt=+t.value;$('alt').value=S.alt;$('boil').textContent=boilLine()}
+$('view').onchange=e=>{const t=e.target;if(t.id==='city'||t.id==='alt'){ask++;answer(NOTE)}if(t.id==='city'&&t.value){S.alt=+t.value;$('alt').value=S.alt;$('boil').textContent=boilLine()}
  else if(t.id==='alt'){S.alt=+t.value;$('city').value='';$('boil').textContent=boilLine()}
  else if(t.id==='grinder'){S.grinder=t.value;grSync()}else if(t.id==='pre'){S.pre=t.value;grSync()}else return;save()};
 $('bar').onclick=()=>{if(S.run&&(S.run.at||S.run.acc))return open();if(S.cold){S.tips=false;S.cb=true;go(S.step)}};$('steps').onclick=e=>{if(e.target.id==='skq')$('skm').showModal()};$('popx').onclick=()=>$('pop').close();$('pop').onclick=e=>{const p=$('pop'),b=e.target.closest('.pick'),q=p.getBoundingClientRect();if(b){p.close();if(S.run)endRun();if(b.dataset.ap){S.method='aero';S.ap=b.dataset.ap;S.aml=snap(S.aml,cap())}else S.method=S.po=b.dataset.po;return go(1)}if(e.target===p&&(e.clientY<q.top||e.clientY>q.bottom||e.clientX<q.left||e.clientX>q.right))p.close()};$('skc').onclick=()=>$('skm').close();$('skm').onclick=e=>{if(e.target===$('skm')&&e.clientY<$('skm').getBoundingClientRect().top)$('skm').close()};$('close').onclick=()=>$('dlg').close();

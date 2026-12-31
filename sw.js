@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone. The version changes with every build, and the new one is used the next time the app is opened
-const V='tweakmybrew-c55307e4bd',F=["./", "espresso-still.webp", "espresso.webp", "gabarito.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "manifest.json", "roast-dark.webp", "roast-light.webp", "roast-medium.webp"];
+const V='tweakmybrew-733ea6d453',F=["./", "espresso-still.webp", "espresso.webp", "gabarito.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable.png", "manifest.json", "roast-dark.webp", "roast-light.webp", "roast-medium.webp"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('tweakmybrew-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
